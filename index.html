@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Quiz: Qual é o seu tipo de pele?</title>
+  <style>
+    :root{--bg:#f7f7fb;--card:#fff;--accent:#6b8ef3;--muted:#666}
+    body{font-family:Inter,system-ui,Segoe UI,Roboto,Arial; background:var(--bg); margin:0;padding:24px;}
+    .container{max-width:900px;margin:0 auto}
+    header{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+    h1{margin:0;font-size:1.6rem}
+    p.lead{margin:4px 0 18px;color:var(--muted)}
+    .card{background:var(--card);padding:18px;border-radius:12px;box-shadow:0 6px 20px rgba(30,40,80,.06);margin-bottom:12px}
+    .question{margin-bottom:12px}
+    .qtitle{font-weight:600;margin-bottom:6px}
+    .options{display:flex;gap:8px;flex-wrap:wrap}
+    label.option{background:#f3f6ff;border:1px solid rgba(100,110,200,.08);padding:8px 10px;border-radius:8px;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+    label.option input{accent-color:var(--accent)}
+    .actions{display:flex;gap:8px;margin-top:12px}
+    button{background:var(--accent);color:#fff;border:none;padding:10px 14px;border-radius:8px;cursor:pointer}
+    button.secondary{background:#e9eefc;color:#1840b5}
+    .result{margin-top:14px;padding:12px;border-radius:8px;background:linear-gradient(90deg,#eef3ff, #fff);font-weight:600}
+    footer{margin-top:18px;color:var(--muted);font-size:.9rem}
+    @media (max-width:600px){body{padding:12px;font-size:16px}.container{padding:0}.options{flex-direction:column}.qtitle{font-size:1.1rem}.option{font-size:1rem;padding:12px}.actions{flex-direction:column}button{width:100%;font-size:1.1rem}}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Quiz: Qual é o seu tipo de pele?</h1>
+    </header>
+    <p class="lead">Responda às 10 perguntas e descubra o sabonete Serena Glow ideal para você!</p>
+
+    <form id="quizForm" class="card">
+      <div id="questions"></div>
+
+      <div class="actions">
+        <button type="button" id="submitBtn">Ver resultado</button>
+        <button type="button" id="resetBtn" class="secondary">Resetar</button>
+      </div>
+
+      <div id="output" class="result" style="display:none"></div>
+    </form>
+  </div>
+
+  <script>
+    const perguntas = [
+      {q: '1. Como sua pele fica ao longo do dia?', opts: ['Normal','Seca','Oleosa','Mista','Sensível']},
+      {q: '2. Após lavar o rosto sem aplicar nada, como ela reage?', opts: ['Normal','Seca','Oleosa','Mista','Sensível']},
+      {q: '3. Você costuma ter acne ou poros aparentes?', opts: ['Normal','Seca','Oleosa','Mista','Sensível']},
+      {q: '4. Como sua pele reage ao sol sem proteção?', opts: ['Normal','Seca','Oleosa','Mista','Sensível']},
+      {q: '5. Ao usar um novo produto de skincare, o que acontece?', opts: ['Normal','Seca','Oleosa','Mista','Sensível']},
+      {q: '6. Com que frequência você consome alimentos gordurosos?', opts: ['Normal','Seca','Oleosa','Mista','Sensível']},
+      {q: '7. Você bebe bastante água ao longo do dia?', opts: ['Normal','Seca','Oleosa','Mista','Sensível']},
+      {q: '8. Como é seu consumo de frutas e vegetais?', opts: ['Normal','Seca','Oleosa','Mista','Sensível']},
+      {q: '9. Você consome muito açúcar ou doces?', opts: ['Normal','Seca','Oleosa','Mista','Sensível']},
+      {q: '10. Quando você muda a alimentação, sente diferença na pele?', opts: ['Normal','Seca','Oleosa','Mista','Sensível']}
+    ];
+
+    const recomendacoes = {
+      "Oleosa": "Sua pele tende a produzir mais sebo. Recomendamos o Sabonete Líquido Serena Glow Controle de Oleosidade ou o Sabonete em Barra Serena Glow Carvão Ativado.",
+      "Seca": "Sua pele precisa de hidratação. Recomendamos o Sabonete Líquido Serena Glow Nutrição Profunda ou o Sabonete em Barra Serena Glow Karité & Aveia.",
+      "Mista": "Sua pele é equilibrada em algumas áreas e oleosa em outras. Use o Sabonete Líquido Serena Glow Balance ou o Sabonete em Barra Serena Glow Chá Verde.",
+      "Sensível": "Sua pele merece cuidado suave. Use o Sabonete Líquido Serena Glow Calmante de Camomila ou o Sabonete em Barra Serena Glow Aloe Vera.",
+      "Normal": "Parabéns! Sua pele é equilibrada. Mantenha com o Sabonete Líquido Serena Glow Fresh Care ou o Sabonete em Barra Serena Glow Neutro Suave."
+    };
+
+    const container = document.getElementById('questions');
+    perguntas.forEach((p, i) => {
+      const div = document.createElement('div');
+      div.className = 'question';
+      div.innerHTML = `<div class="qtitle">${p.q}</div>`;
+      const opts = document.createElement('div'); opts.className = 'options';
+      p.opts.forEach((opt,j)=>{ opts.innerHTML += `<label class="option"><input type="radio" name="q${i+1}" value="${opt}"> ${opt}</label>`; });
+      div.appendChild(opts);
+      container.appendChild(div);
+    });
+
+    document.getElementById('submitBtn').addEventListener('click', ()=>{
+      const counts = { 'Normal':0,'Seca':0,'Oleosa':0,'Mista':0,'Sensível':0 };
+      const missing = [];
+      for(let i=1;i<=10;i++){
+        const sel = document.querySelector(`input[name=q${i}]:checked`);
+        if(!sel){ missing.push(i); continue; }
+        counts[sel.value]++;
+      }
+
+      const output = document.getElementById('output');
+      if(missing.length){
+        output.style.display = 'block';
+        output.textContent = `Por favor responda todas as perguntas. Faltando: ${missing.join(', ')}`;
+        return;
+      }
+
+      const max = Math.max(...Object.values(counts));
+      const winners = Object.keys(counts).filter(k => counts[k] === max).slice(0,2);
+
+      output.style.display = 'block';
+      output.innerHTML = winners.map(w => `<p><strong>${w}:</strong> ${recomendacoes[w]}</p>`).join('');
+    });
+
+    document.getElementById('resetBtn').addEventListener('click', ()=>{
+      document.getElementById('quizForm').reset();
+      document.getElementById('output').style.display = 'none';
+    });
+  </script>
+</body>
+</html>
